@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dibuja &amp; Adivina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Overlay de flash (correcto / incorrecto) -->
+<div class="flash" id="flashEl"></div>
+
+<!-- Canvas de confetti -->
+<canvas id="confettiC"></canvas>
+
+<!-- ==============================================================
+     PANTALLA 1 – INTRO / CONFIGURACIoN
+=============================================================== -->
+<div class="screen active" id="intro">
+
+  <div class="game-title">DIBUJA<br><span class="hl">&amp;</span><br>ADIVINA</div>
+  <div class="game-sub">El juego de dibujar sin hablar</div>
+
+  <!-- Categorias (se generan dinamicamente desde words.js) -->
+  <div class="cfg">
+    <div class="cfg-title">Categorias</div>
+    <div class="chips" id="catChips"></div>
+  </div>
+
+  <!-- Tiempo por palabra -->
+  <div class="cfg">
+    <div class="cfg-title">Tiempo por palabra</div>
+    <div class="chips" id="timeChips">
+      <button class="chip" data-t="20">20 seg</button>
+      <button class="chip on" data-t="30">30 seg</button>
+      <button class="chip" data-t="45">45 seg</button>
+      <button class="chip" data-t="60">60 seg</button>
+      <button class="chip" data-t="90">90 seg</button>
+    </div>
+  </div>
+
+  <!-- Numero de palabras -->
+  <div class="cfg">
+    <div class="cfg-title">Numero de palabras</div>
+    <div class="chips" id="countChips">
+      <button class="chip" data-c="5">5</button>
+      <button class="chip" data-c="10">10</button>
+      <button class="chip on" data-c="15">15</button>
+      <button class="chip" data-c="20">20</button>
+      <button class="chip" data-c="30">30</button>
+    </div>
+  </div>
+
+  <!-- Modo de juego -->
+  <div class="cfg">
+    <div class="cfg-title">Modo de juego</div>
+    <div class="chips" style="margin-bottom:.875rem;">
+      <button class="chip on" id="modeClassic">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g fill="none"><path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="m10.165 4.78l.502.354a2.31 2.31 0 0 0 2.666 0l.502-.355A4.24 4.24 0 0 1 16.285 4h.612c.405 0 .813.025 1.194.16c2.383.846 4.021 3.935 3.903 10.943c-.024 1.412-.354 2.972-1.628 3.581a3.2 3.2 0 0 1-1.393.316a2.74 2.74 0 0 1-1.53-.437c-.915-.599-1.584-1.6-2.554-2.102a4.1 4.1 0 0 0-1.89-.461H11c-.658 0-1.306.158-1.89.46c-.97.504-1.64 1.504-2.553 2.103a2.74 2.74 0 0 1-1.53.437a3.2 3.2 0 0 1-1.393-.316c-1.274-.609-1.604-2.17-1.628-3.581C1.887 8.095 3.526 5.006 5.909 4.16C6.29 4.025 6.7 4 7.103 4h.612c.878 0 1.734.272 2.45.78ZM12 22v-3"/><path stroke="currentColor" stroke-linecap="round" stroke-width="1.5" d="M10.5 16.5V18a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1v-1.5M7.5 9v3M6 10.5h3"/><path fill="currentColor" d="M19 10.25a.75.75 0 1 1-1.5 0a.75.75 0 0 1 1.5 0m-3 0a.75.75 0 1 1-1.5 0a.75.75 0 0 1 1.5 0M16.75 8a.75.75 0 1 1 0 1.5a.75.75 0 0 1 0-1.5m0 3a.75.75 0 1 1 0 1.5a.75.75 0 0 1 0-1.5"/></g></svg>
+        <div class="text">
+          Clasico
+        </div>
+      </button>
+      <button class="chip" id="modeTeams">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M2 22a8 8 0 1 1 16 0h-2a6 6 0 0 0-12 0zm8-9c-3.315 0-6-2.685-6-6s2.685-6 6-6s6 2.685 6 6s-2.685 6-6 6m0-2c2.21 0 4-1.79 4-4s-1.79-4-4-4s-4 1.79-4 4s1.79 4 4 4m8.284 3.703A8 8 0 0 1 23 22h-2a6 6 0 0 0-3.537-5.473zm-.688-11.29A5.5 5.5 0 0 1 21 8.5a5.5 5.5 0 0 1-5 5.478v-2.013a3.5 3.5 0 0 0 1.041-6.609z"/></svg>
+        <div class="text">
+          Equipos
+        </div>
+      </button>
+    </div>
+    <div id="teamsConfig" style="display:none;">
+      <div class="teams-row">
+        <div class="team-field">
+          <label class="team-lbl a">Equipo A</label>
+          <input class="team-input" id="teamAInput" placeholder="Equipo A" maxlength="14">
+        </div>
+        <div class="team-field">
+          <label class="team-lbl b">Equipo B</label>
+          <input class="team-input" id="teamBInput" placeholder="Equipo B" maxlength="14">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Opciones extras -->
+  <div class="cfg">
+    <div class="cfg-title">Opciones</div>
+    <div class="chips">
+      <button class="chip on" id="optSound">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M3.158 13.93a3.75 3.75 0 0 1 0-3.86a1.5 1.5 0 0 1 .993-.7l1.693-.339a.45.45 0 0 0 .258-.153L8.17 6.395c1.182-1.42 1.774-2.129 2.301-1.938S11 5.572 11 7.42v9.162c0 1.847 0 2.77-.528 2.962c-.527.19-1.119-.519-2.301-1.938L6.1 15.122a.45.45 0 0 0-.257-.153L4.15 14.63a1.5 1.5 0 0 1-.993-.7Z"/><path stroke-linecap="round" d="M15.536 8.464a5 5 0 0 1 .027 7.044m4.094-9.165a8 8 0 0 1 .044 11.27"/></g></svg>
+        <div class="text">
+          Sonidos
+        </div>
+      </button>
+      <button class="chip on" id="optHide">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M1 12q11 16 22 0Q12-4 1 12"/></g></svg>
+        <div class="text">
+          Ocultar palabra
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <button class="btn-start" id="btnStart" disabled>COMENZAR</button>
+</div>
+
+<!-- ==============================================================
+     PANTALLA 2 – JUEGO
+=============================================================== -->
+<div class="screen" id="game">
+
+  <!-- Barra superior -->
+  <div class="topbar">
+    <div class="pill">Turno <b id="wordIndex">1</b> / <b id="wordTotal">15</b></div>
+    <div class="streak-bar hidden" id="streakBar"></div>
+    <div class="topbar-r">
+      <button class="btn-icon" id="btnPause" title="Pausar (P)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M14 19V5h4v14zm-8 0V5h4v14z"/></svg>
+      </button>
+      <button class="btn-icon" id="btnFS"    title="Pantalla completa (F)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 9V6a2 2 0 0 1 2-2h3m11 11v3a2 2 0 0 1-2 2h-3m0-16h3a2 2 0 0 1 2 2v3M9 20H6a2 2 0 0 1-2-2v-3"/></svg>
+      </button>
+      <button class="btn-icon" id="btnExit"  title="Salir">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Marcador de equipos (solo en modo Equipos) -->
+  <div id="teamsBar" class="teams-bar" style="display:none;">
+    <div class="tsb ta" id="tsbA">
+      <div class="tsb-name"  id="tsbAName">Equipo A</div>
+      <div class="tsb-score" id="tsbAScore">0</div>
+      <div class="tsb-turn"  id="tsbATurn"></div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="tsb tb" id="tsbB">
+      <div class="tsb-name"  id="tsbBName">Equipo B</div>
+      <div class="tsb-score" id="tsbBScore">0</div>
+      <div class="tsb-turn"  id="tsbBTurn"></div>
+    </div>
+  </div>
+
+  <!-- Timer circular -->
+  <div class="timer-wrap">
+    <svg class="timer-svg" viewBox="0 0 82 82">
+      <circle class="t-bg"  cx="41" cy="41" r="35"/>
+      <circle class="t-arc" cx="41" cy="41" r="35"
+        id="timerArc"
+        stroke-dasharray="219.9"
+        stroke-dashoffset="0"/>
+    </svg>
+    <div class="timer-num" id="timerNum">30</div>
+    <button class="pause-btn" id="pauseBtn" title="Pausar (P)">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M14 19V5h4v14zm-8 0V5h4v14z"/></svg>
+    </button>
+  </div>
+
+  <!-- Tarjeta de la palabra -->
+  <div class="word-card" id="wordCard">
+    <div class="cat-tag"  id="catTag">Animales</div>
+    <div class="main-word" id="mainWord">ELEFANTE</div>
+    <div class="hide-hint" id="hideHint">Toca la palabra para ocultarla</div>
+    <div class="diff-row"  id="diffRow">
+      <div class="ddot"></div>
+      <div class="ddot"></div>
+      <div class="ddot"></div>
+      <span class="dlbl" id="diffLbl">Facil</span>
+    </div>
+  </div>
+
+  <!-- Botones de accion -->
+  <div class="action-row">
+    <button class="btn-a btn-ok" id="btnOk">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="m9.55 18l-5.7-5.7l1.425-1.425L9.55 15.15l9.175-9.175L20.15 7.4z"/></svg>
+      Correcto</button>
+    <button class="btn-a btn-sk" id="btnSk">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 16 16"><path fill="currentColor" d="M16 3.5a.5.5 0 0 0-1 0v5.89l-.048-.108l-.026-.061l-.065-.143l-.095-.196a10.3 10.3 0 0 0-1.521-2.222c-1.49-1.66-3.4-2.67-5.75-2.67c-3.54 0-6.06 1.8-7.46 5.31a.5.5 0 1 0 .929.37c1.26-3.15 3.41-4.69 6.54-4.69c2.03 0 3.69.87 5 2.33a9 9 0 0 1 1.398 2.06l.097.209l.165.397h-5.66a.5.5 0 0 0 0 1h7a.5.5 0 0 0 .5-.5V3.472z"/></svg>
+      Saltar
+    </button>
+    <button class="btn-a btn-wr" id="btnWr" style="display:none">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 6L6 18M6 6l12 12"/></svg>
+      No lo lograron
+    </button>
+    <button class="btn-a btn-nx" id="btnNx" style="display:none">Siguiente palabra 
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M16.175 13H4v-2h12.175l-5.6-5.6L12 4l8 8l-8 8l-1.425-1.4z"/></svg>
+    </button>
+  </div>
+
+  <!-- Contador (modo clasico) -->
+  <div class="ticker" id="ticker">
+    <div class="st"><div class="st-n" id="stC">0</div><div class="st-l">Correctas</div></div>
+    <div class="st"><div class="st-n" id="stS">0</div><div class="st-l">Saltadas</div></div>
+    <div class="st"><div class="st-n" id="stT">0</div><div class="st-l">Tiempo</div></div>
+  </div>
+
+</div>
+
+<!-- ==============================================================
+     PANTALLA 3 – RESULTADOS
+=============================================================== -->
+<div class="screen" id="results">
+
+  <div class="res-eye">Juego terminado</div>
+  <div class="res-score" id="finalScore">0</div>
+  <div class="res-lbl">palabras correctas</div>
+
+  <!-- Resultado por equipos (solo en modo Equipos) -->
+  <div class="res-teams" id="resTeams" style="display:none;">
+    <div class="rtb ta" id="rtbA">
+      <span class="crown" id="crownA" style="visibility: hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 36 36"><path fill="#f4900c" d="M14.174 17.075L6.75 7.594l-3.722 9.481z"/><path fill="#f4900c" d="m17.938 5.534l-6.563 12.389H24.5z"/><path fill="#f4900c" d="m21.826 17.075l7.424-9.481l3.722 9.481z"/><path fill="#ffcc4d" d="M28.669 15.19L23.887 3.523l-5.88 11.668l-.007.003l-.007-.004l-5.88-11.668L7.331 15.19C4.197 10.833 1.28 8.042 1.28 8.042S3 20.75 3 33h30c0-12.25 1.72-24.958 1.72-24.958s-2.917 2.791-6.051 7.148"/><circle cx="17.957" cy="22" r="3.688" fill="#5c913b"/><circle cx="26.463" cy="22" r="2.412" fill="#981ceb"/><circle cx="32.852" cy="22" r="1.986" fill="#dd2e44"/><circle cx="9.45" cy="22" r="2.412" fill="#981ceb"/><circle cx="3.061" cy="22" r="1.986" fill="#dd2e44"/><path fill="#ffac33" d="M33 34H3a1 1 0 1 1 0-2h30a1 1 0 1 1 0 2m0-3.486H3a1 1 0 1 1 0-2h30a1 1 0 1 1 0 2"/><circle cx="1.447" cy="8.042" r="1.407" fill="#ffcc4d"/><circle cx="6.75" cy="7.594" r="1.192" fill="#f4900c"/><circle cx="12.113" cy="3.523" r="1.784" fill="#ffcc4d"/><circle cx="34.553" cy="8.042" r="1.407" fill="#ffcc4d"/><circle cx="29.25" cy="7.594" r="1.192" fill="#f4900c"/><circle cx="23.887" cy="3.523" r="1.784" fill="#ffcc4d"/><circle cx="17.938" cy="5.534" r="1.784" fill="#f4900c"/></svg>
+      </span>
+      <div class="rtb-name"  id="rtbAName">Equipo A</div>
+      <div class="rtb-score" id="rtbAScore">0</div>
+    </div>
+    <div class="rtb tb" id="rtbB">
+      <span class="crown" id="crownB" style="visibility: hidden">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 36 36"><path fill="#f4900c" d="M14.174 17.075L6.75 7.594l-3.722 9.481z"/><path fill="#f4900c" d="m17.938 5.534l-6.563 12.389H24.5z"/><path fill="#f4900c" d="m21.826 17.075l7.424-9.481l3.722 9.481z"/><path fill="#ffcc4d" d="M28.669 15.19L23.887 3.523l-5.88 11.668l-.007.003l-.007-.004l-5.88-11.668L7.331 15.19C4.197 10.833 1.28 8.042 1.28 8.042S3 20.75 3 33h30c0-12.25 1.72-24.958 1.72-24.958s-2.917 2.791-6.051 7.148"/><circle cx="17.957" cy="22" r="3.688" fill="#5c913b"/><circle cx="26.463" cy="22" r="2.412" fill="#981ceb"/><circle cx="32.852" cy="22" r="1.986" fill="#dd2e44"/><circle cx="9.45" cy="22" r="2.412" fill="#981ceb"/><circle cx="3.061" cy="22" r="1.986" fill="#dd2e44"/><path fill="#ffac33" d="M33 34H3a1 1 0 1 1 0-2h30a1 1 0 1 1 0 2m0-3.486H3a1 1 0 1 1 0-2h30a1 1 0 1 1 0 2"/><circle cx="1.447" cy="8.042" r="1.407" fill="#ffcc4d"/><circle cx="6.75" cy="7.594" r="1.192" fill="#f4900c"/><circle cx="12.113" cy="3.523" r="1.784" fill="#ffcc4d"/><circle cx="34.553" cy="8.042" r="1.407" fill="#ffcc4d"/><circle cx="29.25" cy="7.594" r="1.192" fill="#f4900c"/><circle cx="23.887" cy="3.523" r="1.784" fill="#ffcc4d"/><circle cx="17.938" cy="5.534" r="1.784" fill="#f4900c"/></svg>
+      </span>
+      <div class="rtb-name"  id="rtbBName">Equipo B</div>
+      <div class="rtb-score" id="rtbBScore">0</div>
+    </div>
+  </div>
+
+  <!-- Estadisticas globales -->
+  <div class="res-stats">
+    <div class="rstat"><div class="rstat-n" id="rC">0</div><div class="rstat-l">Correctas</div></div>
+    <div class="rstat"><div class="rstat-n" id="rS">0</div><div class="rstat-l">Saltadas</div></div>
+    <div class="rstat"><div class="rstat-n" id="rT">0</div><div class="rstat-l">Tiempo</div></div>
+  </div>
+
+  <!-- Resumen palabra a palabra -->
+  <div class="recap" id="recapPanel"></div>
+
+  <button class="btn-again" id="btnAgain">
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 14 14"><path fill="currentColor" fill-rule="evenodd" d="M6.545.998a1 1 0 0 0 0 2h2.728a2.638 2.638 0 0 1 0 5.275H4.817V6.545a1 1 0 0 0-1.707-.707L.384 8.564a1 1 0 0 0-.22 1.09q.073.18.218.327l2.728 2.728a1 1 0 0 0 1.707-.707v-1.729h4.456a4.638 4.638 0 1 0 0-9.275z" clip-rule="evenodd"/></svg>
+    JUGAR DE NUEVO</button>
+</div>
+
+<!-- Scripts: orden importante (words -> audio -> game) -->
+<script src="words.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+
+</body>
+</html>
